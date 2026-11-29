@@ -3,6 +3,9 @@ import { Server } from 'socket.io';
 
 export function createSocketServer(httpServer: HttpServer, allowedOrigins: string[]): Server {
   const io = new Server(httpServer, {
+    // Under /api so it goes through the same nginx route as the API. At the default /socket.io/ nginx
+    // served the website instead, so live updates never connected in production.
+    path: process.env.SOCKET_PATH || '/api/socket.io',
     cors: {
       origin: allowedOrigins,
       methods: ['GET', 'POST'],

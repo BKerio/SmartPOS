@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import { Smartphone, Coins, ArrowLeft, Info, ArrowUp, ArrowDown } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
+import { resolveSocketUrl, socketOptions } from '@/services/kopokopoPayment';
 
 const PayWithMpesa = () => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ const PayWithMpesa = () => {
     }
     
     console.log('Connecting socket to:', derivedUrl);
-    socketRef.current = io(derivedUrl, { transports: ['websocket'] });
+    socketRef.current = io(resolveSocketUrl(), socketOptions());
     return socketRef.current;
   };
 

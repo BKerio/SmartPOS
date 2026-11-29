@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import { resolveSocketUrl } from "@/services/kopokopoPayment";
+import { resolveSocketUrl, socketOptions } from "@/services/kopokopoPayment";
 
 /*
  * Live updates from the server over one shared socket.io connection.
@@ -16,7 +16,7 @@ const statusListeners = new Set<(connected: boolean) => void>();
 
 function acquire(): Socket {
   if (!socket) {
-    socket = io(resolveSocketUrl(), { transports: ["websocket", "polling"], reconnectionDelayMax: 10_000 });
+    socket = io(resolveSocketUrl(), socketOptions({ reconnectionDelayMax: 10_000 }));
     socket.on("connect", () => statusListeners.forEach((fn) => fn(true)));
     socket.on("disconnect", () => statusListeners.forEach((fn) => fn(false)));
   }

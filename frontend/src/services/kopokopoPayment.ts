@@ -32,11 +32,33 @@ export type StkPaymentResult = {
   purpose?: string;
 };
 
+/** socket.io is served under /api (see backend/src/lib/socket.ts) so it goes through the API's proxy route. */
+export const SOCKET_PATH = "/api/socket.io";
+
+/**
+ * Options for every live connection. Long-polling first: it works through any proxy, and the client
+ * upgrades to a websocket when the proxy allows it. (Websocket-first never fell back when the upgrade
+ * was blocked, which left the page stuck on "Reconnecting".)
+ */
+export const socketOptions = (extra: Record<string, unknown> = {}) => ({
+  path: SOCKET_PATH,
+  transports: ["polling", "websocket"] as ("polling" | "websocket")[],
+  ...extra,
+});
+
+/** Server origin only. A path in the URL (e.g. ".../api") would be read by socket.io as a namespace. */
 export function resolveSocketUrl(): string {
   const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
   const socketUrl = (import.meta.env.VITE_SOCKET_URL || "").toString();
-  if (socketUrl) return socketUrl;
-  if (apiUrl && !apiUrl.startsWith("/")) return apiUrl.replace(/\/?api\/?$/, "");
+  const originOf = (u: string) => {
+    try {
+      return new URL(u, window.location.origin).origin;
+    } catch {
+      return window.location.origin;
+    }
+  };
+  if (socketUrl) return originOf(socketUrl);
+  if (apiUrl && !apiUrl.startsWith("/")) return originOf(apiUrl);
   if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
     return "http://localhost:5000";
   }
@@ -122,11 +144,7 @@ export async function initiateStkPushAndWait(
   onAwaiting?.();
 
   return new Promise((resolve, reject) => {
-    const socket: Socket = io(resolveSocketUrl(), {
-      transports: ["websocket", "polling"],
-      reconnectionAttempts: 4,
-      timeout: 8_000,
-    });
+    const socket: Socket = io(resolveSocketUrl(), socketOptions({ reconnectionAttempts: 4, timeout: 8_000 }));
     let settled = false;
     let pollInFlight = false;
 
