@@ -52,6 +52,14 @@ type DashboardStats = {
   staff: number;
   pendingStaff: number;
   revenue: number;
+  /** Everything taken since the first sale: POS (wallet, cash, M-Pesa) + money collected on invoices. */
+  totalRevenue?: {
+    total: number;
+    since: string | null;
+    sales: number;
+    thisMonth: number;
+    breakdown: { wallet: number; cash: number; mpesa: number; invoices: number };
+  };
   lowStock: number;
   openInvoices: number;
   invoicesOutstanding: number;
@@ -291,14 +299,39 @@ const Dashboard = () => {
             linkLabel="View staff"
           />
           <StatCard
-            label="Cafeteria revenue"
+            label="Total revenue"
             prefix="KES"
-            value={Math.round(revenue).toLocaleString()}
-            meta="All completed sales"
+            value={Math.round(stats?.totalRevenue?.total ?? revenue).toLocaleString()}
+            meta={
+              stats?.totalRevenue ? (
+                <>
+                  <span style={{ display: "block" }}>
+                    Since {stats.totalRevenue.since ? new Date(stats.totalRevenue.since).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "the first sale"}
+                    {" · "}
+                    {stats.totalRevenue.sales.toLocaleString()} sales
+                  </span>
+                  <span style={{ display: "block" }}>KES {Math.round(stats.totalRevenue.thisMonth).toLocaleString()} this month</span>
+                  <span className="db-rev-split" title="How the total is made up">
+                    {([
+                      ["Wallet", stats.totalRevenue.breakdown.wallet],
+                      ["Cash", stats.totalRevenue.breakdown.cash],
+                      ["M-Pesa", stats.totalRevenue.breakdown.mpesa],
+                      ["Invoices", stats.totalRevenue.breakdown.invoices],
+                    ] as [string, number][])
+                      .filter(([, v]) => v > 0)
+                      .map(([k, v]) => (
+                        <span key={k}>{k} <b>{compactKes(v)}</b></span>
+                      ))}
+                  </span>
+                </>
+              ) : (
+                "All completed sales"
+              )
+            }
             icon={<DollarSign size={21} />}
             tone={TONE.gold}
-            to="/reports"
-            linkLabel="View reports"
+            to="/daily-report"
+            linkLabel="View daily report"
           />
         </div>
       )}

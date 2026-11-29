@@ -130,7 +130,11 @@ export default async function adminRoutes(app: App) {
   // (counts and sums) instead of downloading whole tables to count them in the browser.
   app.get('/dashboard', { onRequest: ensureAdmin }, async (_req: Req, res: FastifyReply): Promise<any> => {
     try {
-      const [students, wallets, enrolled, staff, pendingStaff, revenue, lowStockRows, openInvoices] = await Promise.all([
+      // Revenue since the system started: every completed POS sale (wallet, cash, M-Pesa) plus money
+      // collected on sales invoices (food served on credit counts when it is paid).
+      const eatNow = new Date(Date.now() + 3 * 3600_000);
+      const monthStart = new Date(`${eatNow.toISOString().slice(0, 7)}-01T00:00:00+03:00`);
+      const [students, wallets, enrolled, staff, pendingStaff, revenue, lowStockRows, openInvoices, byMethod, firstSale, invoiceCollected, monthPos, monthInvoice] = await Promise.all([
         prisma.student.count(),
         prisma.student.aggregate({ _sum: { walletBalance: true } }),
         prisma.student.count({ where: { fingerprintTemplate: { not: null } } }),
@@ -143,14 +147,34 @@ export default async function adminRoutes(app: App) {
           _sum: { totalAmount: true, paidAmount: true },
           where: { status: { in: ['unpaid', 'partial'] } },
         }),
+        prisma.posTransaction.groupBy({ by: ['paymentMethod'], _sum: { totalAmount: true }, _count: true, where: { status: 'completed' } }),
+        prisma.posTransaction.findFirst({ where: { status: 'completed' }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
+        prisma.invoicePayment.aggregate({ _sum: { amount: true }, _count: true }),
+        prisma.posTransaction.aggregate({ _sum: { totalAmount: true }, where: { status: 'completed', createdAt: { gte: monthStart } } }),
+        prisma.invoicePayment.aggregate({ _sum: { amount: true }, where: { createdAt: { gte: monthStart } } }),
       ]);
+      const posTotal = revenue._sum.totalAmount ?? 0;
+      const invoiceTotal = invoiceCollected._sum.amount ?? 0;
+      const method = (m: string) => byMethod.find((r) => r.paymentMethod === m);
       return res.send({
         students,
         walletTotal: wallets._sum.walletBalance ?? 0,
         fingerprintEnrolled: enrolled,
         staff,
         pendingStaff,
-        revenue: revenue._sum.totalAmount ?? 0,
+        revenue: posTotal,
+        totalRevenue: {
+          total: posTotal + invoiceTotal,
+          since: firstSale?.createdAt ?? null,
+          sales: byMethod.reduce((n, r) => n + r._count, 0),
+          thisMonth: (monthPos._sum.totalAmount ?? 0) + (monthInvoice._sum.amount ?? 0),
+          breakdown: {
+            wallet: method('wallet')?._sum.totalAmount ?? 0,
+            cash: method('cash')?._sum.totalAmount ?? 0,
+            mpesa: method('mpesa')?._sum.totalAmount ?? 0,
+            invoices: invoiceTotal,
+          },
+        },
         lowStock: Number(lowStockRows[0]?.n ?? 0),
         openInvoices: openInvoices._count,
         invoicesOutstanding: (openInvoices._sum.totalAmount ?? 0) - (openInvoices._sum.paidAmount ?? 0),
