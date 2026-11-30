@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="frontend/src/assets/logo-wide.png" alt="Better Forks" height="90" />
-
 # Better Forks SmartPOS
 
 A cafeteria point-of-sale system for schools. Students pay for meals from a prepaid wallet, parents top
@@ -12,14 +10,12 @@ one place.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
 ![Fastify](https://img.shields.io/badge/Fastify-5-000000?logo=fastify&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-4-010101?logo=socket.io&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)
-
-![SmartPOS admin dashboard](docs/images/dashboard.png)
 
 </div>
 
@@ -191,7 +187,7 @@ sequenceDiagram
 | Layer | Technology |
 |---|---|
 | **Backend** | Node.js 20, Fastify 5, TypeScript, Prisma 6, Socket.IO 4, tsx (dev) |
-| **Database** | PostgreSQL (Supabase) |
+| **Database** | PostgreSQL |
 | **Frontend** | React 18, TypeScript, Vite 5, Tailwind CSS 3, React Router 6, Recharts, socket.io-client |
 | **Payments** | KopoKopo (K2 Connect) for M-Pesa STK push and till webhooks |
 | **Messaging** | Advanta SMS, SMTP for password-reset emails |
@@ -250,7 +246,7 @@ sequenceDiagram
 ### Prerequisites
 
 - **Node.js 20+** and npm
-- A **PostgreSQL** database (the project uses Supabase; any Postgres works)
+- A **PostgreSQL** database
 - A **KopoKopo** application (sandbox for development): [developers.kopokopo.com](https://developers.kopokopo.com)
 - Optional: **.NET 8 SDK** and a ZKTeco USB reader for fingerprints
 - Optional: a tunnelling tool (ngrok, Cloudflare Tunnel) to receive M-Pesa callbacks locally
