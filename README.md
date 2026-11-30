@@ -1,5 +1,9 @@
 <div align="center">
 
+<img src="docs/images/kopokop.png" alt="KopoKopo" height="90" />
+&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="docs/images/mpesa.png" alt="M-Pesa" height="90" />
+
 # Better Forks SmartPOS
 
 A cafeteria point-of-sale system for schools. Students pay for meals from a prepaid wallet, parents top
